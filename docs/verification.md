@@ -8,7 +8,7 @@
 | --- | --- |
 | Windows にインストール | SteamVR の外部ドライバーに `lhsync` が1件登録され、Scoop 配下の `current\lhsync` を指していました。 |
 | Steam Frame に SSH でインストール | `lhsyncd` 2.0.2 と `lhsync_frame` が導入されました。ユーザーサービスの自動起動、SteamVR へのドライバー登録、ローカルソケットの待受、TCP 47280 と UDP 47281 の待受を確認しました。 |
-| トラッキングの確認 | LHSync のベースステーション一覧は当初0台でした。PC 側の Vive Tracker を起動すると認識が進みました。最終的に **Aligned** になったか、表示位置が実物と一致したかは記録されていません。 |
+| トラッキングの確認 | LHSync のベースステーション一覧は当初0台でした。PC 側の Vive Tracker を起動すると認識が進みました。アンインストール前に、LHSync の **Status** が **Aligned** になり、Vive Tracker の表示位置が実物と一致することを確認しました。 |
 | Windows でアンインストール | SteamVR の `lhsync` 登録、Scoop の本体フォルダー、スタートメニューのショートカットが消えました。Standable、Virtual Desktop、Space Calibrator の登録は残りました。 |
 | Steam Frame でアンインストール | 本体、ユーザーサービスと自動起動リンク、ドライバー登録が消え、ネットワーク待受が終了しました。ロード済みドライバーのソケット、SSH で転送したアーカイブ、展開フォルダーは残りました。 |
 | Steam Frame を再起動 | ドライバーのソケット、`/tmp/LHSync-frame.tar.gz`、`/tmp/LHSync-frame/` が消えました。SteamVR は稼働し、LHSync のサービスやドライバー登録は復活しませんでした。 |

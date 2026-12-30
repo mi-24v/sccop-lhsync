@@ -13,9 +13,22 @@ scoop install .\bucket\lhsync.json
 scoop prefix lhsync
 ```
 
-1. SteamVR の `vrpathreg.exe show` で、Scoop 配下の `current\lhsync` が1件だけ登録されていることを確認します。Scoop でジャンクションを無効にしている場合は、バージョン番号のディレクトリを確認します。
+SteamVR が記録したインストール先から `vrpathreg.exe` を探し、登録済みのドライバーを表示します。
+
+```powershell
+$vrPathsFile = Join-Path $env:LOCALAPPDATA 'openvr\openvrpaths.vrpath'
+$vrPaths = Get-Content -LiteralPath $vrPathsFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+$vrPathReg = $vrPaths.runtime | Where-Object { $_ } |
+    ForEach-Object { Join-Path $_ 'bin\win64\vrpathreg.exe' } |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+    Select-Object -First 1
+if (!$vrPathReg) { throw 'SteamVR vrpathreg.exe was not found.' }
+& $vrPathReg show
+```
+
+1. 出力の外部ドライバー一覧で、Scoop 配下の `current\lhsync` が1件だけ登録されていることを確認します。Scoop でジャンクションを無効にしている場合は、バージョン番号のディレクトリを確認します。
 2. スタートメニューから LHSync を開き、SteamVR を起動してドライバーが読み込まれることを確認します。Steam Frame で動作も試す場合は、LHSync の **Modules → Install over SSH** からヘッドセット側を導入します。
-3. SteamVR と LHSync を終了し、`scoop uninstall lhsync` を実行します。`vrpathreg.exe show` で Scoop のドライバー登録が消えたことを確認します。
+3. SteamVR と LHSync を終了し、`scoop uninstall lhsync` を実行します。同じ PowerShell で `& $vrPathReg show` をもう一度実行し、Scoop のドライバー登録が消えたことを確認します。
 
 Windows 側を削除しても `%LOCALAPPDATA%\LHSync` のデータと Steam Frame 側の導入状態は残ります。
 

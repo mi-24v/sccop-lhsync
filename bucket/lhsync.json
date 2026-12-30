@@ -1,0 +1,63 @@
+{
+    "version": "2.0.2",
+    "description": "Use Lighthouse-tracked devices with Steam Frame and supported Quest headsets.",
+    "homepage": "https://github.com/LHSync/LHSync",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/LHSync/LHSync/releases/download/v2.0.2/LHSync-windows.zip",
+            "hash": "9ba2e318900fa63ae4a5bc85bcae25ca2f72fa7d2471de5b65258953bf6dcecc"
+        }
+    },
+    "extract_dir": "LHSync",
+    "shortcuts": [
+        ["lhsync\\bin\\win64\\LHSync.exe", "LHSync"]
+    ],
+    "pre_install": [
+        "if ($global) { abort 'Install LHSync for the Windows user who runs SteamVR.' }",
+        "if (Get-Process -Name vrserver -ErrorAction SilentlyContinue) { abort 'Close SteamVR before installing or updating LHSync.' }",
+        "$vrPathsFile = Join-Path $env:LOCALAPPDATA 'openvr\\openvrpaths.vrpath'",
+        "try { $vrPaths = Get-Content -LiteralPath $vrPathsFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop } catch { abort 'Install SteamVR, start it once, then close it before installing LHSync.' }",
+        "$vrPathReg = $vrPaths.runtime | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'bin\\win64\\vrpathreg.exe' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1",
+        "if (!$vrPathReg) { abort 'SteamVR vrpathreg.exe was not found. Verify SteamVR and start it once.' }",
+        "$installDir = if (get_config NO_JUNCTION) { $dir } else { Join-Path (Split-Path -Parent $dir) 'current' }",
+        "$driverPath = Join-Path $installDir 'lhsync'",
+        "foreach ($registered in $vrPaths.external_drivers) {",
+        "    if (!$registered -or $registered.TrimEnd('\\', '/') -ieq $driverPath) { continue }",
+        "    if ((Test-Path -LiteralPath (Join-Path $registered 'bin\\win64\\driver_lhsync.dll') -PathType Leaf) -or (Test-Path -LiteralPath (Join-Path $registered 'bin\\win64\\driver_questlhsync.dll') -PathType Leaf)) {",
+        "        abort \"Uninstall or unregister the existing LHSync or QuestLHSync driver first: $registered\"",
+        "    }",
+        "}"
+    ],
+    "post_install": [
+        "$vrPathsFile = Join-Path $env:LOCALAPPDATA 'openvr\\openvrpaths.vrpath'",
+        "try { $vrPaths = Get-Content -LiteralPath $vrPathsFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop } catch { abort 'Could not read the SteamVR driver registry.' }",
+        "$vrPathReg = $vrPaths.runtime | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'bin\\win64\\vrpathreg.exe' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1",
+        "if (!$vrPathReg) { abort 'SteamVR vrpathreg.exe was not found.' }",
+        "$driverPath = Join-Path $dir 'lhsync'",
+        "if ($vrPaths.external_drivers | Where-Object { $_ -and $_.TrimEnd('\\', '/') -ieq $driverPath }) { return }",
+        "& $vrPathReg adddriver $driverPath",
+        "if ($LASTEXITCODE -ne 0) { abort \"SteamVR driver registration failed (exit code $LASTEXITCODE).\" }"
+    ],
+    "pre_uninstall": "if (Get-Process -Name vrserver -ErrorAction SilentlyContinue) { abort 'Close SteamVR before uninstalling or updating LHSync.' }",
+    "uninstaller": {
+        "script": [
+            "$vrPathsFile = Join-Path $env:LOCALAPPDATA 'openvr\\openvrpaths.vrpath'",
+            "if (!(Test-Path -LiteralPath $vrPathsFile -PathType Leaf)) { return }",
+            "try { $vrPaths = Get-Content -LiteralPath $vrPathsFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop } catch { abort 'Could not read the SteamVR driver registry.' }",
+            "$driverPaths = @((Join-Path $dir 'lhsync'), (Join-Path (Split-Path -Parent $dir) 'current\\lhsync'))",
+            "$registeredDrivers = $vrPaths.external_drivers | Where-Object { $_ -and $_.TrimEnd('\\', '/') -in $driverPaths }",
+            "if (!$registeredDrivers) { return }",
+            "$vrPathReg = $vrPaths.runtime | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'bin\\win64\\vrpathreg.exe' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1",
+            "if (!$vrPathReg) { Write-Warning ('SteamVR vrpathreg.exe was not found. Driver paths remain in openvrpaths.vrpath: ' + ($registeredDrivers -join ', ')); return }",
+            "foreach ($registered in $registeredDrivers) {",
+            "    & $vrPathReg removedriver $registered.TrimEnd('\\', '/')",
+            "    if ($LASTEXITCODE -ne 0) { abort \"SteamVR driver removal failed (exit code $LASTEXITCODE).\" }",
+            "}"
+        ]
+    },
+    "notes": [
+        "For a Steam Frame, open LHSync and use Modules > Install over SSH to install the headset part separately.",
+        "Uninstalling through Scoop keeps your data in %LOCALAPPDATA%\\LHSync."
+    ]
+}

@@ -1,0 +1,54 @@
+name: Verify Scoop bucket
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SCOOP_REF: fdd8f6a77e42e9650a53b0a6f033b92f263e6dc5
+
+jobs:
+  manifest:
+    name: Manifest and official ZIP
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate manifest and ZIP
+        shell: pwsh
+        run: ./tests/verify-manifest.ps1
+
+  lifecycle:
+    name: Scoop lifecycle (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: ${{ env.SCOOP_REF }}
+          path: .scoop-ci
+          persist-credentials: false
+      - name: Test on Windows PowerShell 5.1
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: ./tests/test-lifecycle.ps1 -ScoopScript ./.scoop-ci/bin/scoop.ps1
+      - name: Test on PowerShell 7
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
+        run: ./tests/test-lifecycle.ps1 -ScoopScript ./.scoop-ci/bin/scoop.ps1

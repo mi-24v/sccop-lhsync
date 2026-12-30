@@ -24,12 +24,7 @@ scoop install .\bucket\lhsync.json
 scoop prefix lhsync
 ```
 
-更新も試す場合は、手元の Git リポジトリをバケットに追加し、そこからインストールします。新旧のマニフェストをバケットに順に反映し、SteamVR と LHSync を終了してから `scoop update lhsync` を実行します。
-
-```powershell
-scoop bucket add lhsync (Get-Location).Path
-scoop install lhsync/lhsync
-```
+更新も試す場合は、上のコマンドで旧バージョンをインストールし、同じ `bucket\lhsync.json` を新バージョンのマニフェストに差し替えます。SteamVR と LHSync を終了してから `scoop update lhsync` を実行します。バケット経由での更新を試す場合は、README の手順でバケットを追加し、更新用のマニフェストをその Git リポジトリに反映します。
 
 ### ドライバー登録を確認する
 

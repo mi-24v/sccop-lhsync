@@ -6,6 +6,8 @@
 
 SteamVR を使う Windows ユーザーで Scoop を実行します。SteamVR を一度起動してから終了してください。既存の LHSync または QuestLHSync のドライバーが登録済みの場合は、先にアンインストールするか登録を解除してください。
 
+非公開バケットを追加するには、Git からこのリポジトリを読み取れる認証が必要です。
+
 ```powershell
 scoop bucket add lhsync https://github.com/mi-24v/sccop-lhsync.git
 scoop install lhsync/lhsync

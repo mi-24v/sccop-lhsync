@@ -1,6 +1,10 @@
 # LHSync Scoop bucket
 
-[LHSync](https://github.com/LHSync/LHSync) の Windows x64 向け Scoop バケットです。
+[LHSync](https://github.com/LHSync/LHSync) の Windows x64 向け非公式 Scoop バケットです。
+
+## AI の利用
+
+このバケットのマニフェスト、検証スクリプト、GitHub Actions など、大部分は Codex を使って作成しました。README と検証ドキュメントの改稿には OpenCode を使用しました。
 
 ## 前提条件
 

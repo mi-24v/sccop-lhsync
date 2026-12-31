@@ -2,21 +2,38 @@
 
 [LHSync](https://github.com/LHSync/LHSync) の Windows x64 向け Scoop バケットです。
 
-## インストール
+## 前提条件
 
-SteamVR を使う Windows ユーザーで Scoop を実行します。SteamVR を一度起動してから終了してください。既存の LHSync または QuestLHSync のドライバーが登録済みの場合は、先にアンインストールするか登録を解除してください。
+- SteamVR を使う Windows ユーザーで Scoop を実行してください。
+- SteamVR を一度起動してから終了しておいてください。
+- 既存の LHSync または QuestLHSync のドライバーが SteamVR に登録済みの場合は、先にアンインストールするか登録を解除してください。
+- このバケットは非公開のため、Git でこのリポジトリを読み取れる認証が必要です。
 
-非公開バケットを追加するには、Git からこのリポジトリを読み取れる認証が必要です。
+## バケットの追加とインストール
 
 ```powershell
 scoop bucket add lhsync https://github.com/mi-24v/sccop-lhsync.git
 scoop install lhsync/lhsync
 ```
 
-スタートメニューから LHSync を起動できます。Steam Frame にヘッドセット用コンポーネントを導入するには、LHSync の **Modules → Install over SSH** を使います。
+インストール後は、スタートメニューの **LHSync** から起動します。Steam Frame へのヘッドセット用コンポーネントの導入は、LHSync の **Modules → Install over SSH** で行います。
 
-## 更新とアンインストール
+## 更新
 
-SteamVR と LHSync を終了してから、`scoop update lhsync` または `scoop uninstall lhsync` を実行します。アンインストール後も `%LOCALAPPDATA%\LHSync` のユーザーデータは保持されます。
+SteamVR と LHSync を終了してから実行します。
 
-[ローカルでの検証手順と実機結果](docs/verification.md)
+```powershell
+scoop update lhsync
+```
+
+## アンインストール
+
+SteamVR と LHSync を終了してから実行します。`%LOCALAPPDATA%\LHSync` のユーザーデータは保持されます。Steam Frame 側のコンポーネントは Scoop の対象外なので、別途アンインストールしてください。
+
+```powershell
+scoop uninstall lhsync
+```
+
+## 関連ドキュメント
+
+- [検証手順と実機結果](docs/verification.md) — ドライバー登録や Steam Frame の動作確認、アンインストール後の残留物の確認方法と、LHSync 2.0.2 の実機検証結果

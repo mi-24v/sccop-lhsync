@@ -1,8 +1,8 @@
-# ローカルでの検証手順と実機結果
+# 検証手順と実機結果
 
 ## LHSync 2.0.2 の実機結果
 
-2026年12月31日に Windows x64 と Steam Frame で確認しました。
+2026年12月31日に、Windows x64 と Steam Frame で確認しました。
 
 | 操作 | 確認結果 |
 | --- | --- |
@@ -15,16 +15,26 @@
 
 Windows には `%LOCALAPPDATA%\LHSync` の `headsets\`、`gravity.json`、`headsets.json`、`lhsync.log`、`room.json` と、Scoop のダウンロードキャッシュ1件（27.9 MB）が残りました。SteamVR 自身のログや、LHSync が有効にした場合の `steamvr.activateMultipleDrivers` は削除対象外です。
 
+### CI で確認する範囲
+
+GitHub Actions では Ubuntu でマニフェストと公式 ZIP を検証します。Windows PowerShell 5.1 と PowerShell 7 では、模擬 `vrpathreg.exe` を使い、Scoop のインストール・更新・アンインストールと、登録に失敗した場合の復元を検証します。
+
 ## Windows で再現する
 
-[README のインストール条件](../README.md#インストール)を満たした上で、リポジトリのルートから公開前のマニフェストを試せます。
+[README の前提条件](../README.md#前提条件)を満たした上で、リポジトリのルートから公開前のマニフェストを試せます。
 
 ```powershell
 scoop install .\bucket\lhsync.json
 scoop prefix lhsync
 ```
 
-更新も試す場合は、上のコマンドで旧バージョンをインストールし、同じ `bucket\lhsync.json` を新バージョンのマニフェストに差し替えます。SteamVR と LHSync を終了してから `scoop update lhsync` を実行します。バケット経由での更新を試す場合は、README の手順でバケットを追加し、更新用のマニフェストをその Git リポジトリに反映します。
+### ローカルマニフェストで更新を試す
+
+1. 上のコマンドで旧バージョンをインストールします。
+2. `bucket\lhsync.json` を新バージョンのマニフェストに差し替えます。
+3. SteamVR と LHSync を終了してから、`scoop update lhsync` を実行します。
+
+バケット経由での更新を試す場合は、README の手順でバケットを追加し、更新用のマニフェストをその Git リポジトリに反映します。
 
 ### ドライバー登録を確認する
 
@@ -43,7 +53,7 @@ if (!$vrPathReg) { throw 'SteamVR vrpathreg.exe was not found.' }
 
 インストール・更新後は、Scoop 配下の `current\lhsync` が外部ドライバー一覧に1件あることを確認します。Scoop のジャンクションを無効にしている場合は、バージョン番号のディレクトリを確認します。
 
-### Steam Frame で動作を確認する
+## Steam Frame で動作を確認する
 
 1. Windows の LHSync で **Modules → Install over SSH** を実行します。Frame 側の SteamVR が稼働中の場合は再起動します。
 2. Steam Frame から Windows の SteamVR に接続します。ベースステーションと、Windows 側でペアリング済みの Lighthouse コントローラーまたはトラッカーをオンにします。LHSync 単体の動作を確認する間は Space Calibrator を無効にします。
@@ -51,7 +61,7 @@ if (!$vrPathReg) { throw 'SteamVR vrpathreg.exe was not found.' }
 
 **No base stations** で止まる場合は、先に Windows 側の SteamVR でコントローラーまたはトラッカーがトラッキングできていることを確認します。それでも変わらなければ、Status のベースステーション数と **Details → Host** の **Tap**、**Pose updates** を確認します。
 
-### Windows でアンインストールを確認する
+## Windows でアンインストールを確認する
 
 SteamVR と LHSync を終了してから、`$vrPathReg` を設定した PowerShell で実行します。外部ドライバー一覧から `lhsync` が消え、ほかの登録が残ることを確認します。
 
@@ -67,7 +77,7 @@ scoop cache show lhsync
 
 標準の Scoop 配置先では、2つの `Test-Path` は `False` になります。配置先を変更している場合は、インストール時の `scoop prefix lhsync` の出力を使って本体フォルダーを確認します。ダウンロードキャッシュは `scoop cache rm lhsync` で削除できます。
 
-### Steam Frame でアンインストールを確認する
+## Steam Frame でアンインストールを確認する
 
 Frame のターミナルまたは SSH でアンインストーラーを実行します。
 
